@@ -172,7 +172,7 @@ static int check_books(int log){
         pid_t ended=waitpid(check,&status,WNOHANG);
         if(ended<0 && errno!=EINTR)return -1;
         if(ended!=check){usleep(50000);continue;}
-        printf("VC FAT check-only status=%d\\n",status);
+        printf("VC FAT check-only status=%d\n",status);
         if(!WIFEXITED(status))return -1;
         int code=WEXITSTATUS(status);
         if(!code)return 0;
