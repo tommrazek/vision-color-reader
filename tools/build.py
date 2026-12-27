@@ -112,7 +112,8 @@ def vendor(inputs, tmp, root):
 
 def member(dest, name, prefix, src, executable):
     p = PurePosixPath(name)
-    require(not p.is_absolute() and ".." not in p.parts and p.parts[0] == prefix, "Unsafe entry")
+    require(len(p.parts) >= 2 and not p.is_absolute() and ".." not in p.parts and p.parts[0] == prefix,
+            "Unexpected archive entry outside " + prefix + "/")
     out = dest.joinpath(*p.parts)
     out.parent.mkdir(parents=True, exist_ok=True)
     with src, out.open("xb") as f:
@@ -120,20 +121,28 @@ def member(dest, name, prefix, src, executable):
     out.chmod(0o755 if executable else 0o644)
 
 
-def apps(inputs, root, build_id):
+def unpack_reader(archive, root):
     excluded = set(("dropbear dbclient scp sftp-server koreader.sh nickel.sh enable-wifi.sh "
                     "disable-wifi.sh obtain-ip.sh restore-wifi-async.sh release-ip.sh update_once.marker unpack").split())
     plugins = {p + ".koplugin" for p in
                "SSH terminal httpinspector cloudstorage opds kosync newsdownloader wallabag calibre timesync".split()}
-    with tarfile.open(inputs / "kobo.tar.xz", "r:xz") as tar:
+    with tarfile.open(archive, "r:xz") as tar:
         for item in tar:
             if item.isdir():
                 continue
             require(item.isfile(), "Non-file in reader package")
+            # The pinned Kobov5 package also contains a standalone launcher icon.
+            # Only the application directory belongs in this userspace.
+            if item.name == "koreader.png":
+                continue
             path = PurePosixPath(item.name)
             if (len(path.parts) == 2 and path.name in excluded) or plugins.intersection(path.parts):
                 continue
             member(root / "opt", item.name, "koreader", tar.extractfile(item), item.mode & 0o111)
+
+
+def apps(inputs, root, build_id):
+    unpack_reader(inputs / "kobo.tar.xz", root)
     with zipfile.ZipFile(inputs / "zenos.koplugin.zip") as z:
         for item in z.infolist():
             if not item.is_dir():

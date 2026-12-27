@@ -1,8 +1,10 @@
 """Small synthetic preparation inputs only. No installer calls or reader discovery."""
 from hashlib import sha256
+import io
 from pathlib import Path
 import subprocess
 import sys
+import tarfile
 import tempfile
 import unittest
 
@@ -37,3 +39,35 @@ class SparseImage(unittest.TestCase):
         with self.assertRaises(FileExistsError):
             build.unpack_zstd(self.source, self.dest, self.sha, len(self.raw))
         self.assertEqual(self.dest.read_bytes(), b"keep")
+
+
+class ReaderArchive(unittest.TestCase):
+    def unpack(self, name, kind=tarfile.REGTYPE):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        archive = Path(tmp.name) / "reader.tar.xz"
+        with tarfile.open(archive, "w:xz") as tar:
+            for path, entry_type in (("koreader/reader.lua", tarfile.REGTYPE),
+                                     ("koreader/resources/koreader.png", tarfile.REGTYPE),
+                                     (name, kind)):
+                item = tarfile.TarInfo(path)
+                item.type = entry_type
+                item.size = 1 if item.isfile() else 0
+                tar.addfile(item, io.BytesIO(b"x"))
+        root = Path(tmp.name) / "guest"
+        build.unpack_reader(archive, root)
+        return root
+
+    def test_skip_only_launcher_icon(self):
+        root = self.unpack("koreader.png")
+        self.assertEqual({p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file()},
+                         {"opt/koreader/reader.lua", "opt/koreader/resources/koreader.png"})
+
+    def test_unknown_paths_still_rejected(self):
+        for name in ("other.png", "../koreader.png", "koreader/../../escape", "/koreader/bad"):
+            with self.subTest(path=name), self.assertRaisesRegex(ValueError, "Unexpected archive entry"):
+                self.unpack(name)
+
+    def test_icon_cannot_be_a_link(self):
+        with self.assertRaisesRegex(ValueError, "Non-file"):
+            self.unpack("koreader.png", tarfile.SYMTYPE)
