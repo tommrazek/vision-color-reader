@@ -13,6 +13,8 @@
 #include <sys/mman.h>
 #include <sys/mount.h>
 #include <sys/reboot.h>
+#include <sys/resource.h>
+#include "fat_check.h"
 #include <sys/stat.h>
 #include <sys/utsname.h>
 #include <sys/wait.h>
@@ -152,11 +154,15 @@ static int volume_free(void){
     return ok;
 }
 static int usb_check_declined;
-static int open_books(void){
-    usb_check_declined=0;
-    if(!volume_free())return -1;
+/* Keep both output streams together and away from the kernel console.
+ * /run is private tmpfs. Bound even a corrupt volume's diagnostic output. */
+static int check_books(int log){
     pid_t check=fork();
     if(!check){
+        const struct rlimit cap={16384,16384};
+        if(setrlimit(RLIMIT_FSIZE,&cap) || dup2(log,STDOUT_FILENO)<0 ||
+           dup2(log,STDERR_FILENO)<0 || setenv("LC_ALL","C",1))_exit(127);
+        close(log);
         execl("/usr/bin/fsck.fat","fsck.fat","-n",userdata,NULL);
         _exit(127);
     }
@@ -164,17 +170,38 @@ static int open_books(void){
     for(int i=0;i<1200;i++){
         int status;
         pid_t ended=waitpid(check,&status,WNOHANG);
-        if(ended<0)return -1;
-        if(!ended){usleep(50000);continue;}
-        printf("VC FAT check-only status=%d\n",status);
-        usb_check_declined=WIFEXITED(status)&&WEXITSTATUS(status)==1;
-        if(status!=0 || !volume_free() ||
-           mount(userdata,DATA,"vfat",MS_NOATIME|MS_NODEV|MS_NOSUID|MS_NOEXEC,"utf8"))return -1;
-        mounted=1;
-        puts("VC DATA mounted");
-        return 0;
+        if(ended<0 && errno!=EINTR)return -1;
+        if(ended!=check){usleep(50000);continue;}
+        printf("VC FAT check-only status=%d\\n",status);
+        if(!WIFEXITED(status))return -1;
+        int code=WEXITSTATUS(status);
+        if(!code)return 0;
+        char report[256];
+        struct stat st;
+        if(!fstat(log,&st) && st.st_size>0 && st.st_size<(off_t)sizeof(report) &&
+           pread(log,report,sizeof(report),0)==st.st_size &&
+           stale_free_count(code,report,(size_t)st.st_size)){
+            puts("VC FAT stale free count only");
+            return 0;
+        }
+        usb_check_declined=code==1;
+        return -1;
     }
     kill(check,SIGKILL);waitpid(check,NULL,0);return -1;
+}
+static int open_books(void){
+    usb_check_declined=0;
+    if(!volume_free())return -1;
+    char name[]="/run/fat-check-XXXXXX";
+    int log=mkstemp(name);
+    if(log<0)return -1;
+    int failed=unlink(name) || log<=STDERR_FILENO || check_books(log);
+    if(close(log) || failed || !volume_free() ||
+       /* Never pass usefree. The kernel must compute free space from the FAT. */
+       mount(userdata,DATA,"vfat",MS_NOATIME|MS_NODEV|MS_NOSUID|MS_NOEXEC,"utf8"))return -1;
+    mounted=1;
+    puts("VC DATA mounted");
+    return 0;
 }
 static int close_books(void){
     sync();

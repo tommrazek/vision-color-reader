@@ -31,6 +31,7 @@
 !/src/
 /src/*
 !/src/face85.h
+!/src/fat_check.h
 !/src/fonts.c
 !/src/hash.zig
 !/src/late.h
@@ -45,6 +46,7 @@
 !/src/usb_exchange.inc
 !/tests/
 /tests/*
+!/tests/test_fat.py
 !/tests/test_resume.lua
 !/tests/test_screens.py
 !/tests/test_usb.py

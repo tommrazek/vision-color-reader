@@ -6,6 +6,10 @@ Connect the reader, choose Share and wait for the transfer screen. Copy books to
 
 When you eject and unplug, Zen checks whether the saved book still exists. If it was removed or moved, the library opens. History and sidecar files are left alone. Opening another book sets a new resume target. A storage warning happens before this check. Follow the recovery steps below if you see one.
 
+## What the drive check means
+
+An outdated free-space count can survive a clean eject. The reader runs a read-only check before opening the drive, including on startup. It accepts a stale FAT32 free-space hint only when the entire report from the tested checker matches that single warning and the scanned totals agree. Linux counts free space from the allocation table. The reader does not run a repair command. A dirty volume, conflicting tables, additional warnings or an unfamiliar error report still block access.
+
 ## If the cable comes out early
 
 Keep the original files. The reader checks that the USB controller has released the medium before it tries to reopen storage. It checks the filesystem in read-only mode. An interrupted write can still leave a truncated book even when this check succeeds.
