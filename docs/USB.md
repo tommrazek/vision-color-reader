@@ -1,0 +1,13 @@
+# Sharing books
+
+Connect the reader, choose Share and wait for the transfer screen. Copy books to the top level of the mounted drive. Eject in the host operating system, then unplug. The reader waits for physical disconnect even after eject. Open Library → All to see newly added files. The library patch invalidates the cached root listing on startup.
+
+## If the cable comes out early
+
+Keep the original files. The reader checks that the USB controller has released the medium before it tries to reopen storage. It checks the filesystem in read-only mode. An interrupted write can still leave a truncated book even when this check succeeds.
+
+If the screen says **USB interrupted** and offers another share, reconnect to a trusted computer and follow the page-key instruction while the reader is already running. Eject properly and unplug. Stop at any format, repair or unexpected prompt. Never hold a page key during normal startup.
+
+If the check still fails, the supervisor can request one Zen start after a controlled shutdown. This requires confirmed release of the volume. A failed check on the next start offers a 30-second opportunity to share the drive for inspection. If the prompt expires, the device can power off with stock selected. See [return to stock and recovery](../README.md#return-to-stock-and-recovery).
+
+One physical reader recovered after reconnect, eject and unplug on a predecessor build. Persistent filesystem errors and failed re-exports still need separate hardware validation. No automatic repair is performed.

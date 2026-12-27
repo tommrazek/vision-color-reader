@@ -1,0 +1,109 @@
+{
+  "archives": {
+    "kobo.tar.xz": {
+      "sha256": "85aaeee996569e9af4e22f9bfbdc22876b53811017e7c9927a53eb027d39aad3",
+      "url": "https://ota.koreader.rocks/koreader-kobov5-v2026.07.2-444-g9efa054_2026-12-24.tar.xz"
+    },
+    "zenos.koplugin.zip": {
+      "sha256": "a1977c2df40ab3e9e783ced36da465dbe25c9f48a2f7438d22a9ced41a615320",
+      "url": "https://github.com/xZenLabs/zen-os/releases/download/v4.4.2/zenos.koplugin.zip"
+    },
+    "update.tar": {
+      "sha256": "29e37347383ffe748a4d491a79e224ccb6a497a9805c6b31dcc9561bd8c8e1c5",
+      "url": "https://ereaderfiles.kobo.com/firmwares/kobo11/Apr2026/qt6-recovery-5.15.253009/update.tar"
+    }
+  },
+  "profile": {
+    "build": "#1 SMP PREEMPT e8dc135-20251124T112426-B0422140627",
+    "firmware": "5.15.253009",
+    "kernel": "4.9.77",
+    "model": "MediaTek MT8110 board E70T00",
+    "pcb": "E70T00",
+    "platform": "mt8113t-ntx",
+    "product": "monzaKobo",
+    "revision": "938d08ad9c"
+  },
+  "partitions": [
+    [
+      "bl2",
+      "1024",
+      "1024"
+    ],
+    [
+      "UBOOT",
+      "2048",
+      "2048"
+    ],
+    [
+      "nvram",
+      "36864",
+      "2048"
+    ],
+    [
+      "boot_a",
+      "38912",
+      "98304"
+    ],
+    [
+      "tee_a",
+      "137216",
+      "8192"
+    ],
+    [
+      "hwcfg",
+      "145408",
+      "2048"
+    ],
+    [
+      "ntxfw",
+      "147456",
+      "2048"
+    ],
+    [
+      "waveform",
+      "149504",
+      "20480"
+    ],
+    [
+      "vendor",
+      "169984",
+      "98304"
+    ],
+    [
+      "system_a",
+      "288768",
+      "2097152"
+    ],
+    [
+      "recovery",
+      "2385920",
+      "2097152"
+    ],
+    [
+      "userdata",
+      "6580224",
+      "54153217"
+    ],
+    [
+      "aux",
+      "4483072",
+      "2097152"
+    ]
+  ],
+  "display": {
+    "/usr/bin/mdpd": "2bb4686df8f739eccb9c5f2d6ab08ef842afbbe945674835294f77f4fe4afac5",
+    "/usr/lib/libeink-EC070KH2.so": "2896d8ce820ebe0fe6b4b511304cbff7390eeb508189fbe3787adc88d306b11d",
+    "/usr/lib/libion.so": "4a1f18f880c363254008a37c3225a53774ca740935934119eb68bd60e110ace0",
+    "/usr/lib/libmdp.mt8512.so": "c960107612b3a3e84c5255855dc22dd0ebda4fadd0e030cb83b632fcc2602098",
+    "/usr/lib/libmdp_prot.mt8512.so": "b615aca7bf40b7cc0af26e69b8413d8af75fec421ad14c6db135197005b31306",
+    "/usr/lib/libmdpd.so": "94757a448822f1677f3196c02f29870d1501d70d5337186286a752a5217293ce",
+    "/usr/lib/libmdppq.so": "6cd20ac8b1c0b3481b01530fb951b23c1a95d4fb491245bf53a01559d0c76930"
+  },
+  "sysvinit": "2b58ffc8fe06fa3d9745d6887ac34fbf52bbc1dd528afc14d4240560d1b15e8c",
+  "recovery": "2ff8868ae2e42c5445410c246f22db5b01c7a3fc792ca17aafe3c4797eaeac0d",
+  "system": "d9961dbf8eb0f085c548a54de4360807aa500dde20b006a54e02c824449b0b2e",
+  "rootfs_zst": "a33d2d08dac1296661b51381b88cee72ca14608827519e36c9b3796a6c52109f",
+  "kernel": "0519dec07a8852002df8af34eb93f5c7a63a24144b3ac2ae7a5c899a5987b74b",
+  "uboot": "eeaec9a2be188792f614725d3e0b50e6338184810687203faa1411b340e7c0f8",
+  "bl2": "f8f7ec6456127c65b81c9ac48edf5ead1c910829c6905c11987c8d64f5709733"
+}

@@ -1,0 +1,10 @@
+return {input_no_key_repeat=true, language="en_US", start_with="last", home_dir="/mnt/onboard", extra_plugin_paths={"/opt/zen"},
+  color_rendering=true, no_cfa_post_processing=false, quickstart_shown_version=2021070000, wifi_was_on=false,
+  screensaver_type="random_image",screensaver_dir="/etc/standby",
+  screensaver_show_message=true,
+  screensaver_message="Sleeping",screensaver_message_vertical_position=20,
+  screensaver_message_container="banner",
+  poweroff_screensaver_type="random_image",
+  poweroff_screensaver_message="Powered off",
+  poweroff_screensaver_message_vertical_position=20,screensaver_delay="disable",
+  auto_suspend_timeout_seconds=900, auto_standby_timeout_seconds=4, auto_poweroff_timeout_seconds=0}
