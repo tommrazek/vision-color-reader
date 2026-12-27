@@ -18,4 +18,6 @@ If the screen says **USB interrupted** and offers another share, reconnect to a 
 
 If the check still fails, the supervisor can request one Zen start after a controlled shutdown. This requires confirmed release of the volume. A failed check on the next start offers a 30-second opportunity to share the drive for inspection. If the prompt expires, the device can power off with stock selected. See [return to stock and recovery](../README.md#return-to-stock-and-recovery).
 
-One physical reader recovered after reconnect, eject and unplug on a predecessor build. Persistent filesystem errors and failed re-exports still need separate hardware validation. No automatic repair is performed.
+## Tested behavior
+
+On the tested T106 running `VC-FE7608865F79`, the owner deleted the open test EPUB and unplugged without ejecting. Zen required a reconnect and a safe eject. The home screen then showed an empty library, as expected, and Zen survived the next cold start. A separate emulator test covered deletion with a clean eject. The original failing device did not supply a filesystem diagnostic, so we cannot identify its exact failure. No test establishes that an interrupted write is safe.

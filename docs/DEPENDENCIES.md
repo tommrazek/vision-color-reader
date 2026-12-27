@@ -1,6 +1,6 @@
 # Dependencies and provenance
 
-The versions below identify the reference hardware and host tools. The owner prepared and installed the default build `VC-FE7608865F79` from revision `7f835ea` on one T106 and confirmed that Zen started. [sources.lock.json](../sources.lock.json) pins three externally supplied archives and identifies the firmware payloads. Version strings and upstream source pins cannot identify every transitive build option of a precompiled package.
+The versions below identify the reference hardware and host tools. The owner prepared and installed the default build `VC-FE7608865F79` from revision `7f51eda` on one T106 and confirmed that Zen started. [sources.lock.json](../sources.lock.json) pins three externally supplied archives and identifies the firmware payloads. Version strings and upstream source pins cannot identify every transitive build option of a precompiled package.
 
 ## Reader
 
@@ -28,7 +28,7 @@ The reference board is a Tolino Vision Color T106 with Kobo firmware 5.15.253009
 | [Zstandard](https://github.com/facebook/zstd) | 1.6.0 | Decompress the two vendor filesystems |
 | [FreeType](https://freetype.org/), pkg-config, Apple Clang | 2.15.0, 3.0.11, 21.0.0 | Compile and run the host glyph converter |
 | [Android platform-tools](https://developer.android.com/tools/releases/platform-tools) | 37.0.1-15733141, ADB 1.0.41 | Temporary USB service connection |
-| macOS | 27.0 on Apple silicon, built-in ioreg and diskutil | Successful kit preparation, USB checks, eject and fresh install |
+| macOS | 27.0 (26A428), Mac16,12, Apple M4, 24 GiB RAM, built-in ioreg and diskutil | Successful kit preparation, USB checks, eject and fresh install |
 | Linux | No validated versions yet | sysfs, findmnt with JSON output and udisksctl |
 
 The linker reported that the local FreeType library targeted macOS 27.2 while the host targeted 27.0. The converter completed and the owner booted the resulting image. This combination has only been checked on that Mac.

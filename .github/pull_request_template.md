@@ -1,9 +1,21 @@
 ## Change and linked issue
 
-## Verification performed and results
+What changes for a reader owner? Why does this address the issue?
 
-## Remaining gaps and effects on startup, USB and recovery
+## Physical test evidence (required)
 
-## External inputs and licensing changes, if any
+- Tested commit and build
+- Reader model, board, firmware revision and host OS
+- Steps, expected behavior and observed result
+- Redacted evidence or a detailed written test record
+- Remaining gaps
 
-Keep generated files, third-party packages, device identifiers, private data and raw logs out of the diff.
+## Offline checks
+
+List commands, results and any skipped tests. Maintainers run emulator acceptance before merging.
+
+## Risk and dependencies
+
+Describe any effect on startup, storage, USB ownership, settings and recovery. List new external inputs, source pins and licensing changes.
+
+<!-- Exclude books, serial numbers, account data, private paths, raw logs, firmware and generated packages. -->
