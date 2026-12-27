@@ -1,12 +1,15 @@
 """Small synthetic preparation inputs only. No installer calls or reader discovery."""
 from hashlib import sha256
 import io
+import os
+import shutil
 from pathlib import Path
 import subprocess
 import sys
 import tarfile
 import tempfile
 import unittest
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 import build
@@ -71,3 +74,27 @@ class ReaderArchive(unittest.TestCase):
     def test_icon_cannot_be_a_link(self):
         with self.assertRaisesRegex(ValueError, "Non-file"):
             self.unpack("koreader.png", tarfile.SYMTYPE)
+
+
+@unittest.skipUnless(shutil.which("zig"), "Optional ARM toolchain not on PATH")
+class Selector(unittest.TestCase):
+    def test_probe_matches_final_binary(self):
+        if build.output("zig", "version") != "0.14.1":
+            self.skipTest("Requires pinned Zig")
+        with tempfile.TemporaryDirectory() as folder, patch.dict(os.environ):
+            tmp = Path(folder)
+            os.environ["ZIG_GLOBAL_CACHE_DIR"] = str(tmp / "cache")
+            os.environ["ZIG_LOCAL_CACHE_DIR"] = str(tmp / "local")
+            (tmp / "model.h").write_text('#define RELEASE "4.9.77"\n#define VERSION "test"\n')
+            (tmp / "measured_parts.inc").write_text("".join(
+                '{"PARTNAME=%s","%s","%s"},\n' % tuple(row) for row in build.LOCK["partitions"]))
+            stock = '#include "model.h"\n#define STOCK_LEN 34752UL\n' + build.define(
+                "stock_sum", bytes.fromhex(build.LOCK["sysvinit"]))
+            build.run("zig", "build-obj", *build.TARGET, "-O", "ReleaseFast", "-lc", "-fstrip",
+                      "-femit-bin=" + str(tmp / "hash.o"), build.SRC / "hash.zig")
+            size = build.selector_length(tmp, stock)
+            self.assertEqual((tmp / "package.h").read_text(), stock)
+            for data in (bytes(range(32)), sha256(b"synthetic system image").digest()):
+                (tmp / "package.h").write_text(stock + "#define COST 1024L\n" + build.define("image_sum", data))
+                build.cross(tmp, tmp / "selector", build.SRC / "once.c")
+                self.assertEqual((tmp / "selector").stat().st_size, size)

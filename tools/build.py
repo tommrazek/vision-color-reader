@@ -180,6 +180,18 @@ def cross(tmp, out, *sources):
         "-I", tmp, "-I", SRC, *sources, tmp / "hash.o", "-o", out)
 
 
+def selector_length(tmp, stock):
+    # An all-zero digest can be folded by the ARM compiler, shrinking the probe.
+    # Measure with a distinct nonzero value. package() still checks the final size.
+    placeholder = sha256(b"Vision Color selector size probe").digest()
+    (tmp / "package.h").write_text(stock + "#define COST 0L\n" + define("image_sum", placeholder))
+    cross(tmp, tmp / "probe", SRC / "once.c")
+    length = (tmp / "probe").stat().st_size
+    require(1024 < length <= 65536, "Selector outside size limits")
+    (tmp / "package.h").write_text(stock)
+    return length
+
+
 def native(tmp, root):
     profile = LOCK["profile"]
     (tmp / "model.h").write_text('#define RELEASE ' + json.dumps(profile["kernel"]) +
@@ -189,11 +201,7 @@ def native(tmp, root):
     stock = '#include "model.h"\n#define STOCK_LEN 34752UL\n' + define("stock_sum", bytes.fromhex(LOCK["sysvinit"]))
     run("zig", "build-obj", *TARGET, "-O", "ReleaseFast", "-lc", "-fstrip",
         "-femit-bin=" + str(tmp / "hash.o"), SRC / "hash.zig")
-    (tmp / "package.h").write_text(stock + "#define COST 0L\n" + define("image_sum", bytes(32)))
-    cross(tmp, tmp / "probe", SRC / "once.c")
-    length = (tmp / "probe").stat().st_size
-    require(1024 < length <= 65536, "Selector outside size limits")
-    (tmp / "package.h").write_text(stock)
+    length = selector_length(tmp, stock)
     cross(tmp, root / "sbin/init", "-DVC_MEASURED_LAYOUT", "-DSELECTOR_BYTES=" + str(length),
           SRC / "supervisor.c", SRC / "next.c")
     run("cc", "-Os", SRC / "fonts.c", "-o", tmp / "glyphs",
