@@ -12,7 +12,7 @@ An experimental Linux userspace that starts KOReader with ZenOS on one configura
 
 ## Tested hardware and software
 
-**One successful fresh installation on one reader.** The owner built and installed `VC-FE7608865F79` with the guided installer. The tested files match [source revision `7f51eda`](https://github.com/tommrazek/vision-color-reader/tree/7f51eda4e6d0f4a3eeffff4cbefd700d065dd227). The installer refused a previous setup. The owner reset the reader separately, completed stock setup and installed the kit. Zen opened an EPUB copied over USB and handled both page keys. The same page returned after sleep and a full power cycle. Linux host installation and guided removal remain unverified.
+**One successful fresh installation on one reader.** I built and installed `VC-FE7608865F79` with the guided installer. The tested files match [source revision `7f51eda`](https://github.com/tommrazek/vision-color-reader/tree/7f51eda4e6d0f4a3eeffff4cbefd700d065dd227). The installer refused a previous setup. I reset the reader separately, completed stock setup and installed the kit. Zen opened an EPUB copied over USB and handled both page keys. The same page returned after sleep and a full power cycle. Linux host installation and guided removal remain unverified.
 
 | Component | Exact test configuration |
 | --- | --- |
@@ -199,6 +199,6 @@ The two paths share earlier firmware, a boot image and a device tree. Damage to 
 
 ## AI use and community credits
 
-OpenAI Codex assisted development, code review, documentation and test automation, including emulator runs and analysis of device logs. The owner ran the guided installation and checked the physical reader.
+OpenAI Codex assisted development, code review, documentation and test automation, including emulator runs and analysis of device logs. I ran the guided installation myself and checked the physical reader.
 
 Much of the software that runs on the reader comes from upstream open-source projects, including [KOReader](https://github.com/koreader/koreader), [CREngine](https://github.com/koreader/crengine), [ZenOS](https://github.com/xZenLabs/zen-os), [FBInk](https://github.com/NiLuJe/FBInk) and [KoboUSBMS](https://github.com/koreader/KoboUSBMS). The [dependency notes](docs/DEPENDENCIES.md) identify versions and vendor components. Earlier community work on Kobo and Tolino devices made this project possible, especially [KoboTolinoFindings](https://github.com/notmarek/KoboTolinoFindings), the [KOReader OS startup scripts](https://github.com/koreader-os/rootfs/blob/177e7a4d7684064651c003aebd617f1e00b9c1fc/etc/init.d/rcS) and [Kobo’s published hardware sources](https://github.com/kobolabs/Kobo-Reader).
