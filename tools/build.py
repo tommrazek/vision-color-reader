@@ -54,7 +54,14 @@ def unpack_zstd(source, target, expected, limit):
             try:
                 while data := proc.stdout.read(M):
                     require(out.tell() + len(data) <= limit, "Image exceeds limit")
-                    out.write(data)
+                    # Keep zero-filled blocks sparse, including at the end of the image.
+                    for offset in range(0, len(data), 4096):
+                        block = data[offset:offset+4096]
+                        if block == bytes(4096):
+                            out.seek(len(block), 1)
+                        else:
+                            out.write(block)
+                out.truncate(out.tell())
                 require(proc.wait() == 0, "Decompression failed")
             finally:
                 if proc.poll() is None:
@@ -80,8 +87,11 @@ def vendor(inputs, tmp, root):
         with archive.extractfile(members[0]) as src, (tmp / "recovery.zst").open("xb") as dst:
             shutil.copyfileobj(src, dst, M)
     unpack_zstd(tmp / "recovery.zst", recovery, LOCK["recovery"], 1024*M)
+    (tmp / "recovery.zst").unlink()
     read_ext(recovery, "/recovery/rootfs.ext4.zst", tmp / "system.zst", LOCK["rootfs_zst"])
+    recovery.unlink()
     unpack_zstd(tmp / "system.zst", system, LOCK["system"], 2048*M)
+    (tmp / "system.zst").unlink()
     read_ext(system, "/sbin/init.sysvinit", tmp / "stock", LOCK["sysvinit"])
     require((tmp / "stock").stat().st_size == 34752, "Unexpected stock init size")
     paths = {"/bin/busybox.nosuid": "/bin/busybox", "/usr/sbin/fsck.fat": "/usr/bin/fsck.fat",
@@ -94,6 +104,7 @@ def vendor(inputs, tmp, root):
         dest = root / name[1:]
         read_ext(system, src, dest, LOCK["display"].get(src))
         dest.chmod(0o755)
+    system.unlink()
     for app in ("sh cp mkdir rm cat touch ls chmod mv ln sleep stat sync grep sed awk find uname date "
                 "sort head tail readlink cut du tr df wc basename dirname env ps").split():
         (root / "bin" / app).symlink_to("busybox")

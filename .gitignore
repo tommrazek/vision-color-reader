@@ -46,6 +46,7 @@
 !/src/usb_exchange.inc
 !/tests/
 /tests/*
+!/tests/test_build.py
 !/tests/test_fat.py
 !/tests/test_resume.lua
 !/tests/test_screens.py
