@@ -1,16 +1,24 @@
 ---
 name: Bug report
-about: Report a reproducible problem with the reader or installer
+about: Report a problem with the reader or installer
 ---
 
 ## Environment
 
-Source commit, host OS, relevant tool versions, board profile and firmware. Omit serials and account details.
+**Commit:**
+
+**Host OS:**
+
+**Board/Firmware:**
 
 ## What happened
 
-Describe expected and actual behavior, the last successful step and any visible error. Include safe reproduction steps if known.
+<!-- Describe what you did, what you saw and any exact error message. For USB issues, mention whether you ejected before unplugging. -->
+
+## Expected behaviour
+
+<!-- What should have happened instead? -->
 
 ## Evidence
 
-Use a minimal redacted excerpt. Omit raw journals, personal paths, books, firmware and private files. Do not repeat a failed installation to gather evidence.
+<!-- File type, a short redacted excerpt or a screenshot if useful. Omit books, serial numbers, account details and raw logs. Do not retry an unsafe operation. -->
