@@ -19,6 +19,7 @@
 /guest/*
 !/guest/config.lua
 !/guest/plain.lua
+!/guest/resume.lua
 !/guest/runtime.lua
 !/guest/start.sh
 !/guest/zen.lua
@@ -44,6 +45,7 @@
 !/src/usb_exchange.inc
 !/tests/
 /tests/*
+!/tests/test_resume.lua
 !/tests/test_screens.py
 !/tests/test_usb.py
 !/tests/usb_host.c

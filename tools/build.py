@@ -129,14 +129,14 @@ def apps(inputs, root, build_id):
                 mode = item.external_attr >> 16
                 require(not stat.S_ISLNK(mode), "Plugin symlink")
                 member(root / "opt/zen", item.filename, "zenos.koplugin", z.open(item), mode & 0o111)
-    for name in ("config.lua", "zen.lua", "plain.lua", "start.sh", "runtime.lua"):
+    for name in ("config.lua", "zen.lua", "plain.lua", "start.sh", "runtime.lua", "resume.lua"):
         shutil.copyfile(ROOT / "guest" / name, root / "etc" / name)
     script = root / "opt/koreader/reader.lua"
     text = script.read_text()
     late = "userpatch.applyPatches(userpatch.late)"
     exit_line = "local reader_retval = exitReader()"
     require(text.count(late) == text.count(exit_line) == 1, "Reader integration points changed")
-    additions = [late]
+    additions = [late, 'dofile("/etc/resume.lua")']
     for name in ("light.lua", "library.lua", "continue.lua"):
         patch = (ROOT / "patches" / name).read_text()
         require(patch.count("@BUILD@") == 1, "Missing patch guard")

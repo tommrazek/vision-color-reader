@@ -2,6 +2,10 @@
 
 Connect the reader, choose Share and wait for the transfer screen. Copy books to the top level of the mounted drive. Eject in the host operating system, then unplug. The reader waits for physical disconnect even after eject. Open Library → All to see newly added files. The library patch invalidates the cached root listing on startup.
 
+## If you remove the open book
+
+When you eject and unplug, Zen checks whether the saved book still exists. If it was removed or moved, the library opens. History and sidecar files are left alone. Opening another book sets a new resume target. A storage warning happens before this check. Follow the recovery steps below if you see one.
+
 ## If the cable comes out early
 
 Keep the original files. The reader checks that the USB controller has released the medium before it tries to reopen storage. It checks the filesystem in read-only mode. An interrupted write can still leave a truncated book even when this check succeeds.

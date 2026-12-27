@@ -8,8 +8,9 @@ Use the public issue tracker for reproducible bugs and design discussions. Searc
 - Explain changes to hardware checks, storage ownership, startup selection and recovery. Do not remove a guard simply to make another model pass.
 - List checks actually performed, results and remaining gaps. Never risk a device just to submit a change.
 
-The two offline unit checks in `tests/` cover screen generation and USB state transitions with a stub host. They need a C compiler and Python 3.11 or later. They do not validate installation.
+The offline checks in `tests/` cover screen generation, USB state transitions with a stub host and missing books at startup. They need a C compiler, Python 3.11 or later and LuaJIT. They do not validate installation.
 
 ```sh
 python3 -B -m unittest discover -s tests
+luajit tests/test_resume.lua
 ```
