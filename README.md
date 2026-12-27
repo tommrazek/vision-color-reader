@@ -8,7 +8,13 @@ An experimental Linux userspace that starts KOReader with ZenOS on one configura
 2. [Insights on Kobo OS](#insights-on-kobo-os)
 3. [Build a kit locally](#build-a-kit-locally) and [install it](#guided-installation)
 4. [Choose Zen or Kobo](#choosing-zen-or-kobo-at-shutdown) and [recover or remove](#return-to-stock-and-recovery)
-5. [Contribute](#contributing) and [read the credits](#ai-use-and-community-credits)
+5. [License and support](#license-and-support), [contributing](#contributing) and [credits](#ai-use-and-community-credits)
+
+## How to run this on my device?
+
+**The retail Kobo Libra Colour is untested.** Only a converted Tolino Vision Color T106 has passed installation.
+To investigate a port, compare the board, firmware, boot image hashes and partition layout with the [tested configuration](#tested-hardware-and-software) using read-only checks.
+Share a redacted comparison in an issue. Leave the installer checks intact and avoid installing on unverified hardware.
 
 ## Tested hardware and software
 
@@ -103,9 +109,13 @@ Hold Power for about two seconds and release when **System** appears. Both choic
 - **An installer step stopped.** Keep power stable. Read the last phase in `active-session.jsonl` inside the kit. A requested write without a verified result is ambiguous. Do not repeat, reboot or remove system files until the startup links and both payload hashes have been checked. The installer refuses to resume an interrupted write. A completed session is archived in the kit. Treat an unconfirmed cleanup as root access still enabled. Keep the device isolated. If stock and ordinary storage are independently confirmed safe, remove only the empty marker created by this session, eject properly, then restart normally. A reboot is needed to shut down an already running debugging service.
 - **Stock does not start.** Stop trying repeated boots. The last resort is the [manufacturer’s T106 recovery procedure, pages 78–79](https://mytolino.de/wp-content/uploads/2024/07/tolino-vision-color-T106-User-Guide-DE-German_V.pdf#page=78). It can erase content and rewrite system and boot components. Keep power stable and seek service if recovery is uncertain. A local archive cannot recover a failed bootloader on its own.
 
-## Distribution
+## License and support
 
-This checkout contains integration sources. Dependencies are supplied locally. Keep all generated kits, filesystem images, upstream packages and user content outside Git. Review the [dependency notes](docs/DEPENDENCIES.md) and applicable licenses before sharing any derivative. No project-wide license has been selected for this candidate.
+I built this for my own reader and shared it for others to tinker with. You’re welcome to use, change, share or sell my original work under the [MIT License](LICENSE). Keep the copyright and license notice with copies or substantial portions.
+
+Third-party code, including any parts adapted from other projects, remains subject to its own licenses. See [Dependencies and provenance](docs/DEPENDENCIES.md) for details.
+
+This is a community experiment. It comes as is, with no warranty or promise of support. Installing it can erase your data or leave your reader unable to boot. Recovery isn’t guaranteed. Use it at your own risk.
 
 ## Contributing
 

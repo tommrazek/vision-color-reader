@@ -35,4 +35,13 @@ The linker reported that the local FreeType library targeted macOS 27.2 while th
 
 ## Source and redistribution
 
-The build uses upstream programs locally. This tree contains integration code and small edits that target specific upstream modules. The generated kit contains third-party software and vendor components. Keep kits local. Review the [KOReader sources and license](https://github.com/koreader/koreader/tree/9efa054ff23fc78e1a825fb8b177877b3ba37f72), [ZenOS release](https://github.com/xZenLabs/zen-os/releases/tag/v4.4.2), the notices for their dependencies and the applicable vendor terms before distributing code or binaries. Review patch provenance and choose a compatible license for the integration code before publication.
+The [MIT License](../LICENSE) covers the author's original contributions to this repository. It grants no additional rights to other projects or to the vendor runtime. The builder reads separately supplied packages and makes its changes in a local working directory.
+
+| Upstream project | Where it matters here |
+| --- | --- |
+| [KOReader](https://github.com/koreader/koreader/blob/9efa054ff23fc78e1a825fb8b177877b3ba37f72/COPYING) (AGPLv3) | [The builder](../tools/build.py) modifies a local copy of `reader.lua` to load the [resume](../guest/resume.lua) and [runtime](../guest/runtime.lua) hooks, the reader patches and the [USB screen](../tools/transfer.lua). |
+| [ZenOS](https://github.com/xZenLabs/zen-os/releases/tag/v4.4.2) (GPLv3, see `zenos.koplugin/LICENSE.md` in the archive) | [Library refresh](../patches/library.lua) and [Continue](../patches/continue.lua) wrap ZenOS behavior. [Frontlight controls](../patches/light.lua) interact with both ZenOS and KOReader. |
+| [KoboUSBMS](https://github.com/koreader/KoboUSBMS/tree/d1d916655b1406780f12ba0c2442b6a901e75929) (GPLv3) | Its MediaTek USB configuration informed the [supervisor](../src/supervisor.c) and [storage handoff](../src/usb_exchange.inc). |
+| [FBInk](https://github.com/NiLuJe/FBInk/tree/c5235d1ba7d6b939924cca2508ec91f2e15eec03) | The [display code](../src/panel85.h) uses the MediaTek framebuffer interface documented by FBInk. |
+
+Keep generated kits, firmware, vendor libraries, images, upstream packages and personal files outside Git. A kit includes modified third-party software and vendor components. Before redistributing any of it, check permission for each component, retain applicable notices and licenses, and meet any source and change-notice requirements. See the [GNU GPLv3](https://www.gnu.org/licenses/gpl-3.0.html) and [GNU AGPLv3](https://www.gnu.org/licenses/agpl-3.0.html), especially sections 4–6.
