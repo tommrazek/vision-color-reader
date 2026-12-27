@@ -2,7 +2,7 @@
 
 An experimental Linux userspace that starts KOReader with ZenOS on one configuration of the Tolino Vision Color. It keeps the original signed kernel, bootloader and factory recovery. Books are ordinary files on the USB drive. KOReader renders them directly.
 
-**Source release candidate. The guided installer and this exact assembly have not been tested end to end.** The underlying boot, reading, sleep and USB paths have run on one physical reader. Linux host support is unverified. Review the code and rehearse before using hardware.
+**Experimental. One successful fresh installation on one reader.** The owner built and installed `VC-FE7608865F79` from source revision `7f835ea` on macOS 27.0 (Apple silicon) and booted Zen. The reader opened a new EPUB shared over USB. Both page keys worked, and the same page returned after sleep and a full power cycle. Linux host installation and guided removal remain unverified.
 
 **Use at your own risk.** These steps enable temporary root access and modify system startup. Mistakes, unexpected hardware or loss of power can cause data loss, a device that will not boot, or a need for service. There is no warranty or promise of recovery. Keep independent copies of anything you need. Do not use this on your only reader if you cannot accept those risks.
 
@@ -16,9 +16,15 @@ An experimental Linux userspace that starts KOReader with ZenOS on one configura
 | Firmware | 5.15.253009, revision 938d08ad9c, Linux 4.9.77 |
 | Layout | 13 measured partitions including system_a on p10, recovery on p11 and user storage on p12 |
 
-Start from a working, unmodified stock installation with My Books available. Original Tolino software, other conversions, retail Kobo models, different builds and upgrades of previous installations are outside scope. Do not change the checks to force a match. The [source lock](sources.lock.json) contains the detailed profile, dimensions and hashes.
+Start from a working stock system with **My Books** available. The installer does not perform device setup, convert firmware or reset the reader. The tested reader used the stock offline preference `SideloadedMode=true` under `[ApplicationPreferences]` before installation. If My Books already opens, leave your preferences alone.
+
+The installer refuses existing reader profiles or system payloads. If it reports an existing setup, stop and identify the installed version. Do not delete the profile to get past the check.
+
+Original Tolino software, other conversions, retail Kobo models, different builds and upgrades of previous installations are outside scope. Do not change the checks to force a match. The [source lock](sources.lock.json) contains the detailed profile, dimensions and hashes.
 
 ## Build a kit locally
+
+The build and installation run directly on the host. You do not need QEMU or a lab checkout.
 
 1. Use a trusted checkout on a local disk as an ordinary user. Do not use sudo. Have at least 6 GiB free in addition to the downloads. Keep the reader disconnected.
 2. Install Python 3.11 or later with LZMA support, Zig 0.14.1, a C compiler, pkg-config, FreeType headers, zstd and e2fsprogs. Put `zig`, `cc`, `pkg-config`, `zstd`, `mke2fs`, `debugfs` and `e2fsck` on PATH. On macOS, a separate e2fsprogs installation may keep these in its own bin and sbin directories. Check the [dependency table](docs/DEPENDENCIES.md) for reference versions.
@@ -63,8 +69,9 @@ RECEIPT='replace-with-your-local-receipt'
 
 3. Follow the prompts. Connect to stock, accept file transfer, and type `READY`. Inspect the device information. `DEBUG` creates an empty `.kobo/adb-enabled` file and ejects or unmounts the volume. This can grant root without pairing. Keep the reader connected only to your trusted computer until cleanup and restart.
 4. Only after confirmed eject, unplug, wait for My Books, then turn fully off and back on with **Power alone**. Keep the page keys released. Reconnect and **dismiss file transfer**. Type `STOCK`. Stop at any unexpected prompt. The installer verifies the same USB device, running firmware, boot components, system layout, storage ownership, charge and space. It checks the payload in RAM.
-5. `STAGE` writes two new files on the running system partition. The original boot path stays selected until both read back correctly. `ACTIVATE` creates a stock return link and atomically switches the startup link. Do not interrupt either write. The tool rechecks the files and protected hashes, removes its RAM files and marker, then closes its dedicated ADB server. It never requests a remote restart.
-6. Wait for the final confirmation. Unplug, power off normally, then start once with both page keys released. Expect Zen or your last book. Stop if startup differs. Check page keys, sleep and wake, then [USB sharing](docs/USB.md) with a disposable copy. Always eject before unplugging.
+5. Type `STAGE` to write the image and selector as new files on the running system partition. Stock remains selected. Wait for `stage-verified` and the next prompt. Keep the computer awake and the cable connected throughout both writes.
+6. Type `ACTIVATE` to create the stock return link and switch the startup link. The installer rechecks the files and protected hashes, clears its RAM files and marker, then closes its dedicated ADB server. It never requests a remote restart. Wait for `arm-verified`, `marker-removed`, `server-closed` and `complete`. On the tested reader the writes took 23 and 16 seconds respectively, including verification. The system partition had 49.8 MiB free afterward. Allow more time if needed.
+7. Only after the final confirmation, unplug, power off normally, then start once with both page keys released. Expect Zen or your last book. Stop if startup differs. Try [USB sharing](docs/USB.md) with a disposable EPUB. Eject before unplugging. Open the book, check both page buttons and try sleep and wake. Choose **Power off** in the System menu, then start again to check that Zen resumes the same page.
 
 ## How startup works
 
